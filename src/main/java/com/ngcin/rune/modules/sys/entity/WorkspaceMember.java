@@ -11,7 +11,7 @@ import java.util.Date;
 @Table("sys_workspace_member")
 public class WorkspaceMember {
 
-    @Id(type = IdType.SNOWFLAKE)
+    @Id(type = IdType.AUTO)
     private Long id;
 
     private Long workspaceId;

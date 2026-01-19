@@ -1,12 +1,13 @@
 package com.ngcin.rune.modules.sys.service;
 
 import com.ngcin.ems.mapper.IPage;
+import com.ngcin.rune.common.able.IService;
 import com.ngcin.rune.modules.sys.dto.UserQuery;
 import com.ngcin.rune.modules.sys.dto.UserRequest;
 import com.ngcin.rune.modules.sys.dto.UserResponse;
 import com.ngcin.rune.modules.sys.entity.User;
 
-public interface UserService {
+public interface UserService extends IService<User> {
 
     IPage<UserResponse> pageUsers(UserQuery query);
 

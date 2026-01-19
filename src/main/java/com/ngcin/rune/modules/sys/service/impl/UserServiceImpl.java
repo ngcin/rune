@@ -1,6 +1,7 @@
 package com.ngcin.rune.modules.sys.service.impl;
 
 import com.ngcin.ems.mapper.IPage;
+import com.ngcin.rune.common.able.ServiceImpl;
 import com.ngcin.rune.modules.sys.dto.UserQuery;
 import com.ngcin.rune.modules.sys.dto.UserRequest;
 import com.ngcin.rune.modules.sys.dto.UserResponse;
@@ -17,7 +18,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class UserServiceImpl implements UserService {
+public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
 
     private final UserMapper userMapper;
 

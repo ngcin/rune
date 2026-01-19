@@ -52,7 +52,7 @@ public class GlobalExceptionHandler {
     public Result<Void> handleAuthenticationException(AuthenticationException e) {
         log.warn("认证失败: {}", e.getMessage());
         if (e instanceof BadCredentialsException) {
-            return Result.fail(ResultCode.USER_PASSWORD_ERROR);
+            return Result.fail(ResultCode.UNAUTHORIZED.getCode(), "用户名或密码错误");
         }
         return Result.fail(ResultCode.UNAUTHORIZED);
     }
