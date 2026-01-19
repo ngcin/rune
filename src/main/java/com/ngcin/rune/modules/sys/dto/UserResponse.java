@@ -3,7 +3,6 @@ package com.ngcin.rune.modules.sys.dto;
 import lombok.Data;
 
 import java.util.Date;
-import java.util.List;
 
 @Data
 public class UserResponse {
@@ -31,15 +30,4 @@ public class UserResponse {
     private Long updateBy;
 
     private Date updateTime;
-
-    private List<Long> accessibleWorkspaceIds;
-
-    private List<WorkspaceInfo> workspaces;
-
-    @Data
-    public static class WorkspaceInfo {
-        private Long id;
-        private String name;
-        private String code;
-    }
 }
