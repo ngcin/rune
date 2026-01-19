@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ngcin.rune.modules.sys.mapper.WorkspaceMemberMapper">
+
+    <resultMap id="WorkspaceMemberResultMap" type="com.ngcin.rune.modules.sys.entity.WorkspaceMember">
+        <id property="id" column="id"/>
+        <result property="workspaceId" column="workspace_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="role" column="role"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <resultMap id="WorkspaceMemberResponseMap" type="com.ngcin.rune.modules.sys.dto.WorkspaceMemberResponse">
+        <id property="id" column="id"/>
+        <result property="workspaceId" column="workspace_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="username" column="username"/>
+        <result property="nickname" column="nickname"/>
+        <result property="email" column="email"/>
+        <result property="avatar" column="avatar"/>
+        <result property="role" column="role"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <sql id="WorkspaceMember_Column_List">
+        id, workspace_id, user_id, role, create_time
+    </sql>
+
+    <sql id="WorkspaceMember_Query_Condition">
+        <where>
+            <if test="query.workspaceId != null">
+                AND wm.workspace_id = #{query.workspaceId}
+            </if>
+            <if test="query.username != null and query.username != ''">
+                AND u.username LIKE CONCAT('%', #{query.username}, '%')
+            </if>
+            <if test="query.nickname != null and query.nickname != ''">
+                AND u.nickname LIKE CONCAT('%', #{query.nickname}, '%')
+            </if>
+            <if test="query.role != null and query.role != ''">
+                AND wm.role = #{query.role}
+            </if>
+            <if test="query.keyword != null and query.keyword != ''">
+                AND (u.username LIKE CONCAT('%', #{query.keyword}, '%')
+                     OR u.nickname LIKE CONCAT('%', #{query.keyword}, '%')
+                     OR u.email LIKE CONCAT('%', #{query.keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectByPageQuery" resultMap="WorkspaceMemberResponseMap">
+        SELECT wm.id, wm.workspace_id, wm.user_id, wm.role, wm.create_time,
+               u.username, u.nickname, u.email, u.avatar
+        FROM sys_workspace_member wm
+        LEFT JOIN sys_user u ON wm.user_id = u.id
+        <include refid="WorkspaceMember_Query_Condition"/>
+        ORDER BY wm.create_time DESC
+    </select>
+
+    <select id="selectByWorkspaceIdAndUserId" resultMap="WorkspaceMemberResponseMap">
+        SELECT wm.id, wm.workspace_id, wm.user_id, wm.role, wm.create_time,
+               u.username, u.nickname, u.email, u.avatar
+        FROM sys_workspace_member wm
+        LEFT JOIN sys_user u ON wm.user_id = u.id
+        WHERE wm.workspace_id = #{workspaceId} AND wm.user_id = #{userId}
+    </select>
+
+    <select id="countByWorkspaceId" resultType="int">
+        SELECT COUNT(*)
+        FROM sys_workspace_member
+        WHERE workspace_id = #{workspaceId}
+    </select>
+
+</mapper>

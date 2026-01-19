@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ngcin.rune.modules.sys.mapper.WorkspaceMapper">
+
+    <resultMap id="WorkspaceResultMap" type="com.ngcin.rune.modules.sys.entity.Workspace">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="code" column="code"/>
+        <result property="description" column="description"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="deleted" column="deleted"/>
+    </resultMap>
+
+    <sql id="Workspace_Column_List">
+        id, name, code, description, status, create_by, create_time, update_by, update_time, deleted
+    </sql>
+
+    <sql id="Workspace_Query_Condition">
+        <where>
+            deleted = 0
+            <if test="query.name != null and query.name != ''">
+                AND name LIKE CONCAT('%', #{query.name}, '%')
+            </if>
+            <if test="query.code != null and query.code != ''">
+                AND code LIKE CONCAT('%', #{query.code}, '%')
+            </if>
+            <if test="query.status != null">
+                AND status = #{query.status}
+            </if>
+            <if test="query.keyword != null and query.keyword != ''">
+                AND (name LIKE CONCAT('%', #{query.keyword}, '%')
+                     OR code LIKE CONCAT('%', #{query.keyword}, '%')
+                     OR description LIKE CONCAT('%', #{query.keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectByPageQuery" resultMap="WorkspaceResultMap">
+        SELECT <include refid="Workspace_Column_List"/>
+        FROM sys_workspace
+        <include refid="Workspace_Query_Condition"/>
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>
