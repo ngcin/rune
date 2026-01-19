@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: rune-server
+
+  # DataSource Configuration
+  datasource:
+    # MySQL connection URL
+    url: jdbc:mysql://${RUNE_DS_HOST_PORT:localhost:3306}/rune?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    # Database credentials
+    username: root
+    password: M8jp._TlB)6F5
+    # Driver class name
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # HikariCP connection pool settings
+    hikari:
+      # Maximum pool size
+      maximum-pool-size: 20
+      # Minimum idle connections
+      minimum-idle: 5
+      # Connection timeout in milliseconds
+      connection-timeout: 30000
+      # Idle timeout in milliseconds
+      idle-timeout: 600000
+      # Max lifetime of connection in milliseconds
+      max-lifetime: 1800000
+      # Connection test query
+      connection-test-query: SELECT 1
+
+# MyBatis Configuration
+mybatis:
+  # Mapper XML locations
+  mapper-locations: classpath*:mapper/**/*.xml
+  # Type aliases package
+  type-aliases-package: com.ngcin.rune.*.model
+  # Configuration
+  configuration:
+    # Enable camel case mapping
+    map-underscore-to-camel-case: true
+    # Enable lazy loading
+    lazy-loading-enabled: true
+    # Set null values to default
+    call-setters-on-nulls: true
+    # Log SQL statements
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+# Logging Configuration
+logging:
+  level:
+    # SQL logging
+    com.ngcin.rune.sys.mapper: warn
+    # MyBatis logging
+    org.apache.ibatis: warn
+    # Spring JDBC logging
+    org.springframework.jdbc: warn
