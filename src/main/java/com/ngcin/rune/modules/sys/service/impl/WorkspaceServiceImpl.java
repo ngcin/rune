@@ -13,6 +13,8 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class WorkspaceServiceImpl implements WorkspaceService {
@@ -21,22 +23,8 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     private final WorkspaceMemberMapper workspaceMemberMapper;
 
     @Override
-    public IPage<WorkspaceResponse> pageWorkspaces(WorkspaceQuery query) {
-        com.ngcin.ems.mapper.core.Page<Workspace> page = new com.ngcin.ems.mapper.core.Page<>();
-        page.setCurrent(query.getCurrent());
-        page.setSize(query.getSize());
-        IPage<Workspace> workspacePage = workspaceMapper.selectByPageQuery(page, query);
-
-        java.util.List<WorkspaceResponse> responses = workspacePage.getRecords().stream()
-                .map(this::convertToResponse)
-                .toList();
-
-        com.ngcin.ems.mapper.core.Page<WorkspaceResponse> resultPage = new com.ngcin.ems.mapper.core.Page<>();
-        resultPage.setCurrent(query.getCurrent());
-        resultPage.setSize(query.getSize());
-        resultPage.setTotal(workspacePage.getTotal());
-        resultPage.setRecords(responses);
-        return resultPage;
+    public List<WorkspaceResponse> selectWorkspaces(WorkspaceQuery query) {
+        return workspaceMapper.selectByQuery(query);
     }
 
     @Override
@@ -51,14 +39,12 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean createWorkspace(WorkspaceRequest request) {
-        if (checkCodeExists(request.getCode(), null)) {
+        if (checkNameExists(request.getName(), null)) {
             throw new IllegalArgumentException("工作空间编码已存在");
         }
 
         Workspace workspace = new Workspace();
         BeanUtils.copyProperties(request, workspace);
-        workspace.setStatus(request.getStatus() != null ? request.getStatus() : 1);
-
         return workspaceMapper.insert(workspace) > 0;
     }
 
@@ -70,17 +56,14 @@ public class WorkspaceServiceImpl implements WorkspaceService {
             throw new IllegalArgumentException("工作空间不存在");
         }
 
-        if (checkCodeExists(request.getCode(), id)) {
+        if (checkNameExists(request.getName(), id)) {
             throw new IllegalArgumentException("工作空间编码已存在");
         }
 
         Workspace workspace = new Workspace();
         workspace.setId(id);
         workspace.setName(request.getName());
-        workspace.setCode(request.getCode());
         workspace.setDescription(request.getDescription());
-        workspace.setStatus(request.getStatus());
-
         return workspaceMapper.updateById(workspace) > 0;
     }
 
@@ -91,22 +74,16 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     }
 
     @Override
-    public boolean checkCodeExists(String code, Long excludeId) {
+    public boolean checkNameExists(String name, Long excludeId) {
         Workspace queryWorkspace = new Workspace();
-        queryWorkspace.setCode(code);
+        queryWorkspace.setName(name);
         Workspace existingWorkspace = workspaceMapper.selectOne(queryWorkspace);
         if (existingWorkspace == null) {
             return false;
         }
-        return excludeId == null || !existingWorkspace.getId().equals(excludeId);
+        return !existingWorkspace.getId().equals(excludeId);
     }
 
-    @Override
-    public Workspace getByCode(String code) {
-        Workspace queryWorkspace = new Workspace();
-        queryWorkspace.setCode(code);
-        return workspaceMapper.selectOne(queryWorkspace);
-    }
 
     private WorkspaceResponse convertToResponse(Workspace workspace) {
         WorkspaceResponse response = new WorkspaceResponse();

@@ -15,6 +15,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/sys/workspaces")
 @RequiredArgsConstructor
@@ -27,9 +29,8 @@ public class WorkspaceController {
 
     @GetMapping
     @PreAuthorize("hasRole('SUPER_ADMIN')")
-    public Result<IPage<WorkspaceResponse>> pageWorkspaces(WorkspaceQuery query) {
-        IPage<WorkspaceResponse> page = workspaceService.pageWorkspaces(query);
-        return Result.success(page);
+    public Result<List<WorkspaceResponse>> pageWorkspaces(WorkspaceQuery query) {
+        return Result.success(workspaceService.selectWorkspaces(query));
     }
 
     @PostMapping

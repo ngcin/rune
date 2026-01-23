@@ -28,15 +28,11 @@ CREATE TABLE IF NOT EXISTS sys_user (
 CREATE TABLE IF NOT EXISTS sys_workspace (
     id BIGINT PRIMARY KEY COMMENT '主键ID',
     name VARCHAR(100) NOT NULL COMMENT '工作空间名称',
-    code VARCHAR(50) NOT NULL UNIQUE COMMENT '工作空间编码',
     description VARCHAR(500) COMMENT '描述',
-    status TINYINT DEFAULT 1 COMMENT '状态: 1-启用 0-禁用',
     create_by BIGINT COMMENT '创建人ID',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     update_time DATETIME COMMENT '更新时间',
-    deleted TINYINT DEFAULT 0 COMMENT '删除标识: 0-未删除 1-已删除',
-    INDEX idx_code (code),
-    INDEX idx_status (status)
+    deleted TINYINT DEFAULT 0 COMMENT '删除标识: 0-未删除 1-已删除'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT '工作空间表';
 
 -- 工作空间成员表
@@ -254,8 +250,8 @@ VALUES (1, 'admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5E
 ON DUPLICATE KEY UPDATE nickname = '超级管理员';
 
 -- 初始化默认工作空间
-INSERT INTO sys_workspace (id, name, code, description, create_by)
-VALUES (1, '默认工作空间', 'default', '系统默认工作空间', 1)
+INSERT INTO sys_workspace (id, name, description, create_by)
+VALUES (1, '默认工作空间', '系统默认工作空间', 1)
 ON DUPLICATE KEY UPDATE name = '默认工作空间';
 
 -- 将管理员加入默认工作空间

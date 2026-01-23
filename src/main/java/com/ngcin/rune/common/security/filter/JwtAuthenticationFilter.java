@@ -1,6 +1,8 @@
 package com.ngcin.rune.common.security.filter;
 
 import com.ngcin.rune.common.security.JwtTokenProvider;
+import com.ngcin.rune.common.security.OathUserDetails;
+import com.ngcin.rune.common.security.SecurityUser;
 import com.ngcin.rune.common.utils.UserContext;
 import com.ngcin.rune.modules.sys.entity.User;
 import com.ngcin.rune.modules.sys.mapper.UserMapper;
@@ -45,17 +47,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 Long userId = jwtTokenProvider.extractUserId(jwt);
 
                 UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-                User queryUser = new User();
-                queryUser.setUsername(username);
-                User user = userMapper.selectOne(queryUser);
-
-                if (jwtTokenProvider.validateToken(jwt, userDetails) && user != null) {
+                if (jwtTokenProvider.validateToken(jwt, userDetails)) {
                     UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                     authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
                     SecurityContextHolder.getContext().setAuthentication(authentication);
-                    UserContext.setCurrentUser(user);
+                    UserContext.set(new SecurityUser(userId, username));
                 }
             }
         } catch (Exception e) {

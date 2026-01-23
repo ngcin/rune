@@ -1,6 +1,7 @@
 package com.ngcin.rune.modules.sys.service.impl;
 
 import com.ngcin.ems.mapper.IPage;
+import com.ngcin.ems.mapper.core.Page;
 import com.ngcin.rune.modules.sys.dto.WorkspaceMemberQuery;
 import com.ngcin.rune.modules.sys.dto.WorkspaceMemberRequest;
 import com.ngcin.rune.modules.sys.dto.WorkspaceMemberResponse;
@@ -11,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
@@ -19,11 +22,10 @@ public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
 
     @Override
     public IPage<WorkspaceMemberResponse> pageMembers(WorkspaceMemberQuery query) {
-        com.ngcin.ems.mapper.core.Page<WorkspaceMember> page = new com.ngcin.ems.mapper.core.Page<>();
-        page.setCurrent(query.getCurrent());
-        page.setSize(query.getSize());
-
-        return workspaceMemberMapper.selectByPageQuery(page, query);
+        IPage<WorkspaceMemberResponse> page = new Page<>(query.getCurrent(), query.getSize());
+        List<WorkspaceMemberResponse> memberResponses = workspaceMemberMapper.selectByPageQuery(page, query);
+        page.setRecords(memberResponses);
+        return page;
     }
 
     @Override
@@ -49,16 +51,8 @@ public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean removeMember(Long workspaceId, Long userId) {
-        WorkspaceMember queryMember = new WorkspaceMember();
-        queryMember.setWorkspaceId(workspaceId);
-        queryMember.setUserId(userId);
 
-        WorkspaceMember existingMember = workspaceMemberMapper.selectOne(queryMember);
-        if (existingMember == null) {
-            throw new IllegalArgumentException("成员不存在");
-        }
-
-        return workspaceMemberMapper.deleteById(existingMember.getId()) > 0;
+        return workspaceMemberMapper.removeMember(workspaceId, userId) > 0;
     }
 
     @Override

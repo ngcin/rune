@@ -31,7 +31,7 @@ mybatis:
 
 logging:
   level:
-    com.ngcin.rune.sys.mapper: debug
+    com.ngcin.rune.modules.sys.mapper: debug
     org.apache.ibatis: debug
     org.springframework.jdbc: debug
 

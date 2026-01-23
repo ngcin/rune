@@ -1,6 +1,7 @@
 package com.ngcin.rune.modules.sys.service.impl;
 
 import com.ngcin.ems.mapper.IPage;
+import com.ngcin.ems.mapper.core.Page;
 import com.ngcin.rune.common.able.ServiceImpl;
 import com.ngcin.rune.modules.sys.dto.UserQuery;
 import com.ngcin.rune.modules.sys.dto.UserRequest;
@@ -26,20 +27,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
     @Override
     public IPage<UserResponse> pageUsers(UserQuery query) {
-        com.ngcin.ems.mapper.core.Page<User> page = new com.ngcin.ems.mapper.core.Page<>();
-        page.setCurrent(query.getCurrent());
-        page.setSize(query.getSize());
-        IPage<User> userPage = userMapper.selectByPageQuery(page, query);
-        long total = userMapper.selectCount(new User());
-        List<UserResponse> userResponses = userPage.getRecords().stream()
-                .map(this::convertToResponse)
-                .toList();
-        com.ngcin.ems.mapper.core.Page<UserResponse> resultPage = new com.ngcin.ems.mapper.core.Page<>();
-        resultPage.setCurrent(query.getCurrent());
-        resultPage.setSize(query.getSize());
-        resultPage.setTotal(total);
-        resultPage.setRecords(userResponses);
-        return resultPage;
+        IPage<UserResponse> page = new Page<>(query.getCurrent(), query.getSize());
+        page.setRecords(userMapper.selectByPageQuery(page, query));
+        return page;
     }
 
     @Override
@@ -93,7 +83,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         user.setStatus(request.getStatus());
         user.setRemark(request.getRemark());
 
-        int result = userMapper.updateById(user);
+        int result = userMapper.updateSelectiveById(user);
 
         return result > 0;
     }

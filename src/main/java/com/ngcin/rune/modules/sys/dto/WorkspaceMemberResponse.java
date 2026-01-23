@@ -24,4 +24,6 @@ public class WorkspaceMemberResponse {
     private String role;
 
     private Date createTime;
+
+    private Integer status;
 }
